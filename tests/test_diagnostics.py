@@ -9,8 +9,8 @@ from custom_components.essex_suffolk_water.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from .common import MockConfigEntry
 from .conftest import ACCOUNT_ID, SERIAL
 
 REDACTED = "**REDACTED**"

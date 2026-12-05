@@ -52,7 +52,7 @@ exclude_dirs = ["tests", ".venv"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--cov=custom_components.essex_suffolk_water --cov-report=term-missing"
+addopts = "-p no:respx --cov=custom_components.essex_suffolk_water --cov-report=term-missing"
 
 [tool.coverage.run]
 source = ["custom_components/essex_suffolk_water"]
