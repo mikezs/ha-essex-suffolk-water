@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -63,6 +64,32 @@ async def test_update_populates_sensors_without_stats(
     assert md.last_reading is not None
     # History not backfilled yet -> no statistics written.
     mock_stats["add_stats"].assert_not_called()
+
+
+async def test_recent_days_requested_together(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_client: AsyncMock,
+    mock_stats: dict[str, MagicMock],
+) -> None:
+    """All recent-day requests are in flight at once; a sequential loop would hang."""
+    all_started = asyncio.Event()
+    started: list[datetime] = []
+
+    async def get_usage(_account_id, _serial, start_date, _granularity):
+        started.append(start_date)
+        if len(started) == 4:
+            all_started.set()
+        await all_started.wait()
+        return make_day_readings(start_date)
+
+    mock_client.get_usage = AsyncMock(side_effect=get_usage)
+    coordinator = _build_coordinator(hass, mock_config_entry, mock_client)
+
+    data = await asyncio.wait_for(coordinator._async_update_data(), timeout=5)
+
+    assert sorted(started) == [datetime(2026, 7, d) for d in range(12, 16)]
+    assert data[SERIAL].daily_consumption == 300.0
 
 
 async def test_backfill_inserts_statistics(
