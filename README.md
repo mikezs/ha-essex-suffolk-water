@@ -1,11 +1,11 @@
-<img src="custom_components/essex_suffolk_water/brand/logo.png" alt="Essex & Suffolk Water" width="360">
+![Essex & Suffolk Water logo: a water drop shading from blue to green, beside the words Essex & Suffolk Water.](custom_components/essex_suffolk_water/brand/logo.png)
 
 # Essex & Suffolk Water for Home Assistant
 
-[![hacs][hacs-badge]][hacs]
+[![Marketplace][marketplace-badge]][marketplace]
 [![validate][validate-badge]][validate-workflow]
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.][my-badge]][my-link]
+[![Open your Home Assistant instance and open this repository in the Marketplace.][my-badge]][my-link]
 
 A Home Assistant custom integration that ingests **smart water meter** usage
 from [Essex & Suffolk Water][esw] (part of Northumbrian Water Group) and feeds
@@ -38,20 +38,25 @@ ESW online-account portal API.
 
 ## Installation
 
-### HACS (one-click)
+### Marketplace
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.][my-badge]][my-link]
+From Home Assistant 2026.11, HACS is built into Home Assistant as the
+[Marketplace][marketplace], under **Settings → Marketplace**.
 
-Click the badge above, then **Download**, and restart Home Assistant. (Works as a
-custom repository today; it also resolves directly once the integration is in the
-default HACS store.)
+[![Open your Home Assistant instance and open this repository in the Marketplace.][my-badge]][my-link]
 
-### HACS (custom repository, manual)
+Select the badge above, then **Install**, and select **Install** again to
+confirm. The setup page opens when Home Assistant can load the integration
+straight away; otherwise a repair under **Settings → System → Repairs** asks for
+a restart.
 
-1. In HACS, open the ⋮ menu → **Custom repositories**.
-2. Add `https://github.com/mikezs/ha-essex-suffolk-water` with category
-   **Integration**.
-3. Search for **Essex & Suffolk Water**, install it, and restart Home Assistant.
+Without the badge, search for **Essex & Suffolk Water** in the Marketplace.
+
+### HACS on Home Assistant 2026.10 or older
+
+The badge above also opens the repository in HACS: select **Download**, then
+restart Home Assistant. Without the badge, search for **Essex & Suffolk Water**
+in HACS.
 
 ### Manual
 
@@ -72,9 +77,10 @@ first run because the portal serves history one day at a time.
 
 1. **Settings → Dashboards → Energy**.
 2. Under **Water consumption**, add the statistic named
-   `Essex & Suffolk Water … water usage` (statistic id
+   `ESW <serial> water usage` (statistic id
    `essex_suffolk_water:<account>_<serial>_usage`).
-3. Optionally attach the matching `… water cost` statistic for cost tracking.
+3. Optionally attach the matching `ESW <serial> water cost` statistic for cost
+   tracking.
 
 Statistics also appear under **Developer Tools → Statistics** (filter for
 `essex_suffolk_water`).
@@ -116,8 +122,8 @@ are re-pinned; minimum-HA CI reads the manifest pin automatically.
 The manual workflow validates the proposed files, commits the version bump,
 waits for **CI and Validate** on that exact commit, then pushes its version tag.
 The tag-triggered run of the same workflow rechecks the code and publishes the
-GitHub release HACS serves. Manual version commits and matching `vX.Y.Z` tags
-still work.
+GitHub release that the Marketplace and HACS serve. Manual version commits and
+matching `vX.Y.Z` tags still work.
 
 ### Release token
 
@@ -148,8 +154,8 @@ MIT — see [LICENSE](LICENSE).
 
 [esw]: https://www.eswater.co.uk
 [eswater]: https://github.com/mikezs/python-eswater
-[hacs]: https://hacs.xyz
-[hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
+[marketplace]: https://www.hacs.xyz/docs/marketplace/
+[marketplace-badge]: https://img.shields.io/badge/Marketplace-Default-41BDF5.svg
 [validate-badge]: https://github.com/mikezs/ha-essex-suffolk-water/actions/workflows/validate.yml/badge.svg
 [validate-workflow]: https://github.com/mikezs/ha-essex-suffolk-water/actions/workflows/validate.yml
 [my-badge]: https://my.home-assistant.io/badges/hacs_repository.svg
