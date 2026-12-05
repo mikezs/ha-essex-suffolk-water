@@ -386,3 +386,30 @@ async def test_duplicate_hours_do_not_inflate_live_sensor(
     summary = coordinator._summarise(meter, [row, row, row])
     assert summary.daily_consumption == 10.0
     assert summary.daily_cost == 0.1
+
+
+async def test_debug_logs_hide_account_and_serial(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_client: AsyncMock,
+    mock_stats: dict[str, MagicMock],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Debug logs name a meter by its last 3 characters only, never the account."""
+    # One empty day so the "No hourly data" message is logged as well.
+    mock_client.get_usage = AsyncMock(
+        side_effect=lambda account_id, serial, start_date, granularity: (
+            [] if start_date == INSTALLED else make_day_readings(start_date)
+        )
+    )
+    coordinator = _build_coordinator(hass, mock_config_entry, mock_client)
+    meter = mock_client.get_accounts.return_value[0].meters[0]
+
+    with caplog.at_level(logging.DEBUG):
+        await coordinator._async_backfill_history([meter])
+        await coordinator.async_refresh()
+
+    assert "No hourly data for meter ...R01" in caplog.text
+    assert "usage statistics to meter ...R01" in caplog.text
+    assert ACCOUNT_ID not in caplog.text
+    assert SERIAL.lower() not in caplog.text.lower()

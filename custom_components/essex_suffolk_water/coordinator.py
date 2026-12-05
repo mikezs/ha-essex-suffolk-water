@@ -67,6 +67,11 @@ _LOGGER = logging.getLogger(__name__)
 COST_UNIT = "GBP"
 
 
+def _meter_ref(meter: Meter) -> str:
+    """Short meter label for logs; debug logs end up in public bug reports."""
+    return f"meter ...{meter.serial[-3:]}"
+
+
 @dataclass(slots=True)
 class MeterData:
     """Live snapshot of a meter, derived from the most recent day of hourly data."""
@@ -247,12 +252,16 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
                 )
 
         if usage_stats:
-            _LOGGER.debug("Adding %d usage statistics to %s", len(usage_stats), usage_id)
+            _LOGGER.debug(
+                "Adding %d usage statistics to %s", len(usage_stats), _meter_ref(meter)
+            )
             async_add_external_statistics(
                 self.hass, self._metadata(meter, usage_id, "usage"), usage_stats
             )
         if cost_stats:
-            _LOGGER.debug("Adding %d cost statistics to %s", len(cost_stats), cost_id)
+            _LOGGER.debug(
+                "Adding %d cost statistics to %s", len(cost_stats), _meter_ref(meter)
+            )
             async_add_external_statistics(
                 self.hass, self._metadata(meter, cost_id, "cost"), cost_stats
             )
@@ -334,7 +343,7 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
             if rows:
                 readings.extend(rows)
             else:
-                _LOGGER.debug("No hourly data for %s on %s", meter.serial, day)
+                _LOGGER.debug("No hourly data for %s on %s", _meter_ref(meter), day)
             await asyncio.sleep(BACKFILL_THROTTLE)
             day += timedelta(days=1)
         readings.sort(key=lambda r: r.timestamp)
