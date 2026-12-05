@@ -14,7 +14,8 @@ from custom_components.essex_suffolk_water.const import (
     TIMEZONE,
 )
 from eswater import Account, Meter, UsageReading
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from .common import MockConfigEntry
 
 # Deliberately fake, non-real identifiers (do not use a real account/serial).
 ACCOUNT_ID = "1000000000"
