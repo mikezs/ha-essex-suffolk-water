@@ -19,6 +19,7 @@ from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from itertools import chain
 from typing import TYPE_CHECKING
 
 from eswater import (
@@ -131,9 +132,14 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
             end_day = self._today() - timedelta(days=1)
             recent_start = end_day - timedelta(days=RECENT_DAYS)
 
+            days = [recent_start + timedelta(days=n) for n in range(RECENT_DAYS + 1)]
+
             data: dict[str, MeterData] = {}
             for meter in meters:
-                readings = await self._fetch_hourly(meter, recent_start, end_day)
+                # The few recent days are requested together: during setup this
+                # replaces RECENT_DAYS + 1 sequential portal round trips with one.
+                per_day = await asyncio.gather(*(self._fetch_day(meter, day) for day in days))
+                readings = sorted(chain.from_iterable(per_day), key=lambda r: r.timestamp)
                 data[meter.serial] = self._summarise(meter, readings)
                 if self._history_ready:
                     async with self._stats_lock:
@@ -324,21 +330,24 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
         readings: list[UsageReading] = []
         day = start_day
         while day <= end_day:
-            rows = await self.client.get_usage(
-                meter.account_id,
-                meter.serial,
-                # Naive local calendar day, interpreted by the portal as UK-local.
-                datetime(day.year, day.month, day.day),  # noqa: DTZ001
-                Granularity.HOURLY,
-            )
-            if rows:
-                readings.extend(rows)
-            else:
-                _LOGGER.debug("No hourly data for %s on %s", meter.serial, day)
+            readings.extend(await self._fetch_day(meter, day))
             await asyncio.sleep(BACKFILL_THROTTLE)
             day += timedelta(days=1)
         readings.sort(key=lambda r: r.timestamp)
         return readings
+
+    async def _fetch_day(self, meter: Meter, day: date) -> list[UsageReading]:
+        """Fetch one UK-local calendar day of hourly readings."""
+        rows = await self.client.get_usage(
+            meter.account_id,
+            meter.serial,
+            # Naive local calendar day, interpreted by the portal as UK-local.
+            datetime(day.year, day.month, day.day),  # noqa: DTZ001
+            Granularity.HOURLY,
+        )
+        if not rows:
+            _LOGGER.debug("No hourly data for %s on %s", meter.serial, day)
+        return rows
 
     def _today(self) -> date:
         """Current date in the supplier's (UK) time zone."""
