@@ -17,8 +17,9 @@ from homeassistant.config_entries import SOURCE_REAUTH, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 from yarl import URL
+
+from .common import MockConfigEntry
 
 USER_INPUT = {CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret"}
 
