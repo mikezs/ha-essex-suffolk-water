@@ -154,7 +154,7 @@ MIT — see [LICENSE](LICENSE).
 
 [esw]: https://www.eswater.co.uk
 [eswater]: https://github.com/mikezs/python-eswater
-[marketplace]: https://www.hacs.xyz/docs/marketplace/
+[marketplace]: https://www.home-assistant.io/integrations/marketplace/
 [marketplace-badge]: https://img.shields.io/badge/Marketplace-Default-41BDF5.svg
 [validate-badge]: https://github.com/mikezs/ha-essex-suffolk-water/actions/workflows/validate.yml/badge.svg
 [validate-workflow]: https://github.com/mikezs/ha-essex-suffolk-water/actions/workflows/validate.yml
