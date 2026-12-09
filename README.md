@@ -101,7 +101,7 @@ pip install -r requirements_test.txt
 ruff check . && mypy custom_components && pytest -v
 ```
 
-Use Python 3.13 for the HA 2026.2 baseline or Python 3.14 for current HA. To develop both projects
+Use Python 3.13 for the HA 2026.2 baseline or Python 3.14.2 or newer for current HA. To develop both projects
 side-by-side, also run `pip install -e ../python-eswater --no-deps` in this
 environment. Each config entry owns a separate cookie session; credential checks
 use a short-lived session that is detached on success or failure. HA retains
@@ -121,9 +121,11 @@ are re-pinned; minimum-HA CI reads the manifest pin automatically.
 
 The manual workflow validates the proposed files, commits the version bump,
 waits for **CI and Validate** on that exact commit, then pushes its version tag.
-The tag-triggered run of the same workflow rechecks the code and publishes the
-GitHub release that the Marketplace and HACS serve. Manual version commits and
-matching `vX.Y.Z` tags still work.
+The tag-triggered run of the same workflow checks that CI and Validate passed on
+the tagged commit and publishes the GitHub release that the Marketplace and HACS
+serve. A version commit made by hand works too: push its matching `vX.Y.Z` tag
+once CI and Validate have passed on that commit, or re-run the release job after
+they pass.
 
 ### Release token
 
@@ -142,11 +144,12 @@ timed-out check leaves a version commit on main but no tag/release. Inspect/fix
 it before preparing another release, or tag that exact commit manually once
 its checks pass.
 
-The manual checkout and git pushes use `RELEASE_TOKEN` so their events trigger
-CI and the tag publisher. The built-in `GITHUB_TOKEN` is used for read-only CI
-monitoring/HACS validation and, in the tag publisher only, creating the GitHub
-release. The dry run verifies token authentication and `git push --dry-run`;
-actual protected-branch writes also require the owner's ruleset bypass.
+The publish job's checkout and git pushes use `RELEASE_TOKEN` so their events
+trigger CI and the tag publisher. The built-in `GITHUB_TOKEN` is used for
+read-only CI monitoring/HACS validation and, in the tag publisher only, creating
+the GitHub release. The dry run verifies token authentication and
+`git push --dry-run`; actual protected-branch writes also require the owner's
+ruleset bypass.
 
 ## License
 
