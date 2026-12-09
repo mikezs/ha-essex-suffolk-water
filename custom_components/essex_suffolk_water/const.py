@@ -30,6 +30,8 @@ BACKFILL_THROTTLE: Final = 0.3  # seconds between per-day hourly calls
 # Each regular poll fetches only this trailing window of hourly data: enough to
 # refresh the live sensors and append new statistics without a large fetch.
 RECENT_DAYS: Final = 3
+# Portal requests in flight at once; the portal slows down when more run together.
+MAX_CONCURRENT_REQUESTS: Final = 2
 
 # Device registry metadata.
 MANUFACTURER: Final = "Essex & Suffolk Water"

@@ -55,6 +55,7 @@ from .const import (
     CONF_EMAIL,
     CONF_PASSWORD,
     DOMAIN,
+    MAX_CONCURRENT_REQUESTS,
     RECENT_DAYS,
     SCAN_INTERVAL,
     TIMEZONE,
@@ -110,6 +111,8 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
         # Serialises statistics writes so cumulative sums stay consistent
         # between the background backfill and regular incremental appends.
         self._stats_lock = asyncio.Lock()
+        # Shared by the poll and the background backfill.
+        self._request_slots = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
         self._backfill_scheduled = False
         # Regular polls only append statistics once the one-time deep backfill
         # has finished, so the oldest-to-newest sum ordering is preserved.
@@ -141,9 +144,9 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
 
             data: dict[str, MeterData] = {}
             for meter in meters:
-                # The few recent days are requested together: during setup this
-                # replaces RECENT_DAYS + 1 sequential portal round trips with one.
-                per_day = await asyncio.gather(*(self._fetch_day(meter, day) for day in days))
+                # The few recent days are requested concurrently, a few at a time,
+                # instead of RECENT_DAYS + 1 sequential portal round trips.
+                per_day = await self._fetch_days(meter, days)
                 readings = sorted(chain.from_iterable(per_day), key=lambda r: r.timestamp)
                 data[meter.serial] = self._summarise(meter, readings)
                 if self._history_ready:
@@ -345,15 +348,28 @@ class EswDataUpdateCoordinator(DataUpdateCoordinator[dict[str, MeterData]]):
         readings.sort(key=lambda r: r.timestamp)
         return readings
 
+    async def _fetch_days(self, meter: Meter, days: list[date]) -> list[list[UsageReading]]:
+        """Fetch several days concurrently; if one fails, stop the rest first."""
+        tasks = [asyncio.create_task(self._fetch_day(meter, day)) for day in days]
+        try:
+            return await asyncio.gather(*tasks)
+        except BaseException:
+            # gather() leaves the other requests running when one raises.
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            raise
+
     async def _fetch_day(self, meter: Meter, day: date) -> list[UsageReading]:
         """Fetch one UK-local calendar day of hourly readings."""
-        rows = await self.client.get_usage(
-            meter.account_id,
-            meter.serial,
-            # Naive local calendar day, interpreted by the portal as UK-local.
-            datetime(day.year, day.month, day.day),  # noqa: DTZ001
-            Granularity.HOURLY,
-        )
+        async with self._request_slots:
+            rows = await self.client.get_usage(
+                meter.account_id,
+                meter.serial,
+                # Naive local calendar day, interpreted by the portal as UK-local.
+                datetime(day.year, day.month, day.day),  # noqa: DTZ001
+                Granularity.HOURLY,
+            )
         if not rows:
             _LOGGER.debug("No hourly data for %s on %s", _meter_ref(meter), day)
         return rows
