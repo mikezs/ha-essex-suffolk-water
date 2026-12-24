@@ -8,7 +8,7 @@ pytest-homeassistant==2026.12.2; python_version >= "3.14"
 # Match the Bluetooth version pinned by the pytest-homeassistant fixture.
 habluetooth==7.2.1; python_version >= "3.14"
 pytest-cov==7.1.0; python_version >= "3.14"
-ruff>=0.17.7
+ruff>=0.17.8
 mypy>=2.5.0
 bandit>=1.9.4
 
