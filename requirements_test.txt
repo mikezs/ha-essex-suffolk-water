@@ -9,7 +9,7 @@ pytest-homeassistant==2026.12.2; python_version >= "3.14"
 habluetooth==7.2.1; python_version >= "3.14"
 pytest-cov==7.1.0; python_version >= "3.14"
 ruff>=0.17.7
-mypy>=2.4.1
+mypy>=2.5.0
 bandit>=1.9.4
 
 # The library under test (https://github.com/mikezs/python-eswater).
