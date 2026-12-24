@@ -5,6 +5,8 @@
 # proposes updates.
 pytest-homeassistant-custom-component>=0.13.190,<0.13.317; python_version < "3.14"
 pytest-homeassistant==2026.12.2; python_version >= "3.14"
+# Match the Bluetooth version pinned by the pytest-homeassistant fixture.
+habluetooth==7.2.1; python_version >= "3.14"
 pytest-cov==7.1.0; python_version >= "3.14"
 ruff>=0.17.7
 mypy>=2.4.1
