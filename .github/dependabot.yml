@@ -17,3 +17,10 @@ updates:
       # Versions from 0.13.317 need Python 3.14, so this package stays where it
       # is for the Python 3.13 runs; the 3.14 runs use pytest-homeassistant.
       - dependency-name: "pytest-homeassistant-custom-component"
+      # Update the habluetooth test pin alongside pytest-homeassistant when its
+      # fixture supports a newer version. Security updates are still eligible.
+      - dependency-name: "habluetooth"
+        update-types:
+          - "version-update:semver-patch"
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
